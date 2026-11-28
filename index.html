@@ -40,15 +40,16 @@
   }
   .btn-outline:hover{background:var(--white);color:var(--navy)}
 
-  /* HEADER - Увеличенная шапка */
+  /* HEADER - Огромная шапка с большим логотипом */
   header{
     position:sticky;top:0;z-index:1000;background:rgba(15,39,66,.98);
     backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);
   }
   .nav{
     display:flex;align-items:center;justify-content:space-between;
-    padding:15px 0; /* Увеличили отступы сверху и снизу */
-    position:relative; min-height: 110px; /* Задали минимальную высоту шапки */
+    padding:10px 0;
+    position:relative; 
+    min-height: 160px; /* Увеличили высоту шапки */
   }
   
   /* Кнопка троеточия слева */
@@ -64,7 +65,7 @@
     display:flex;align-items:center;justify-content:center;
   }
   .logo-center img{
-    height:90px; /* Сделали логотип большим */
+    height:130px; /* Сделали логотип ОГРОМНЫМ */
     width:auto;
     object-fit:contain;
     transition: transform 0.3s ease;
@@ -220,8 +221,8 @@
     .footer-grid{grid-template-columns:1fr 1fr}
     .hero h1{font-size:34px}
     .nav-right{display:none}
-    .nav{ min-height: 80px; padding: 10px 0; }
-    .logo-center img{height:65px}
+    .nav{ min-height: 100px; padding: 10px 0; } /* Уменьшаем шапку на мобильных */
+    .logo-center img{height:80px} /* Уменьшаем логотип на мобильных */
   }
   @media(max-width:520px){
     .footer-grid{grid-template-columns:1fr}
