@@ -23,6 +23,10 @@
   body{
     font-family:'Segoe UI',Roboto,Arial,sans-serif;
     color:var(--text);background:var(--bg);line-height:1.6;
+    -webkit-user-select: none; /* Запрет выделения текста */
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
   }
   .container{max-width:1140px;margin:0 auto;padding:0 20px}
   a{text-decoration:none;color:inherit}
@@ -40,7 +44,7 @@
   }
   .btn-outline:hover{background:var(--white);color:var(--navy)}
 
-  /* HEADER - Огромная шапка с большим логотипом */
+  /* HEADER */
   header{
     position:sticky;top:0;z-index:1000;background:rgba(15,39,66,.98);
     backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);
@@ -49,36 +53,33 @@
     display:flex;align-items:center;justify-content:space-between;
     padding:10px 0;
     position:relative; 
-    min-height: 160px; /* Увеличили высоту шапки */
+    min-height: 160px;
   }
   
-  /* Кнопка троеточия слева */
   .menu-toggle{
     background:transparent;border:none;color:#fff;cursor:pointer;
     padding:12px;border-radius:50%;transition:0.2s;display:flex;align-items:center;justify-content:center;
   }
   .menu-toggle:hover{background:rgba(255,255,255,0.1);color:var(--orange)}
 
-  /* Логотип по центру */
   .logo-center{
     position:absolute;left:50%;transform:translateX(-50%);
     display:flex;align-items:center;justify-content:center;
   }
   .logo-center img{
-    height:130px; /* Сделали логотип ОГРОМНЫМ */
+    height:130px;
     width:auto;
     object-fit:contain;
     transition: transform 0.3s ease;
+    pointer-events: none; /* Защита от перетаскивания картинки */
   }
   .logo-center:hover img {
-    transform: scale(1.05); /* Легкий эффект при наведении */
+    transform: scale(1.05);
   }
 
-  /* Справа (город) */
   .nav-right{font-size:15px;color:#e2e8f0;font-weight:700;text-align:right}
   .nav-right small{display:block;font-weight:400;font-size:12px;color:#9fb3c8;margin-top:4px}
 
-  /* Выпадающая шторка */
   .dropdown-menu{
     display:none;position:absolute;top:100%;left:0;width:100%;
     background:var(--navy);flex-direction:column;box-shadow:0 10px 25px rgba(0,0,0,0.4);
@@ -177,6 +178,8 @@
   .field input,.field select,.field textarea{
     width:100%;padding:13px 15px;border:1.5px solid #dde6ef;border-radius:10px;
     font-size:15px;font-family:inherit;transition:.2s;background:#fbfdff;
+    -webkit-user-select: text; /* Разрешаем ввод в поля */
+    user-select: text;
   }
   .field input:focus,.field select:focus,.field textarea:focus{
     outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(243,156,18,.15)
@@ -213,7 +216,7 @@
   footer a:hover{color:var(--orange)}
   .footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;text-align:center;font-size:13px;color:#8fa3b8}
   .footer-logo{margin-bottom:16px; display:flex; align-items:center;}
-  .footer-logo img{ height: 60px; width: auto; }
+  .footer-logo img{ height: 60px; width: auto; pointer-events: none; }
 
   /* RESPONSIVE */
   @media(max-width:860px){
@@ -221,8 +224,8 @@
     .footer-grid{grid-template-columns:1fr 1fr}
     .hero h1{font-size:34px}
     .nav-right{display:none}
-    .nav{ min-height: 100px; padding: 10px 0; } /* Уменьшаем шапку на мобильных */
-    .logo-center img{height:80px} /* Уменьшаем логотип на мобильных */
+    .nav{ min-height: 100px; padding: 10px 0; }
+    .logo-center img{height:80px}
   }
   @media(max-width:520px){
     .footer-grid{grid-template-columns:1fr}
@@ -242,7 +245,6 @@
   <div class="container">
     <div class="nav">
       
-      <!-- Кнопка меню слева -->
       <button class="menu-toggle" id="menuBtn" aria-label="Меню">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="5" cy="12" r="2.5"></circle>
@@ -251,12 +253,10 @@
         </svg>
       </button>
 
-      <!-- Логотип по центру (картинка) -->
       <a href="#" class="logo-center">
         <img src="logo1.png" alt="МастерЯр">
       </a>
 
-      <!-- Город справа -->
       <div class="nav-right">
         Ярославль
         <small>работаем по городу и области</small>
@@ -265,7 +265,6 @@
     </div>
   </div>
 
-  <!-- Выпадающее меню -->
   <div class="dropdown-menu" id="dropdownMenu">
     <a href="#services">Услуги</a>
     <a href="#how">Как это работает</a>
@@ -555,7 +554,52 @@
 </footer>
 
 <script>
-  // ===== Открытие/закрытие меню =====
+  // ==========================================
+  // ЗАЩИТА КОДА И КОНТЕНТА ОТ КОПИРОВАНИЯ
+  // ==========================================
+  
+  // 1. Блокируем правую кнопку мыши (контекстное меню)
+  document.addEventListener('contextmenu', event => event.preventDefault());
+
+  // 2. Блокируем горячие клавиши (Ctrl+U, F12, Ctrl+Shift+I, Ctrl+C и т.д.)
+  document.addEventListener('keydown', function(e) {
+    // Запрет F12
+    if (e.key === 'F12' || e.keyCode === 123) {
+      e.preventDefault();
+      return false;
+    }
+    // Запрет Ctrl+Shift+I / Cmd+Option+I (Инструменты разработчика)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.keyCode === 73)) {
+      e.preventDefault();
+      return false;
+    }
+    // Запрет Ctrl+U / Cmd+Option+U (Просмотр кода)
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'U' || e.key === 'u' || e.keyCode === 85)) {
+      e.preventDefault();
+      return false;
+    }
+    // Запрет Ctrl+C / Cmd+C (Копирование)
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'C' || e.key === 'c' || e.keyCode === 67)) {
+      e.preventDefault();
+      return false;
+    }
+    // Запрет Ctrl+A / Cmd+A (Выделить всё)
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'A' || e.key === 'a' || e.keyCode === 65)) {
+      e.preventDefault();
+      return false;
+    }
+    // Запрет Ctrl+S / Cmd+S (Сохранить страницу)
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'S' || e.key === 's' || e.keyCode === 83)) {
+      e.preventDefault();
+      return false;
+    }
+  });
+
+  // ==========================================
+  // ЛОГИКА САЙТА
+  // ==========================================
+
+  // Открытие/закрытие меню
   const menuBtn = document.getElementById('menuBtn');
   const dropdownMenu = document.getElementById('dropdownMenu');
   
@@ -564,13 +608,12 @@
       dropdownMenu.classList.toggle('active');
     });
     
-    // Закрываем меню при клике на ссылку
     dropdownMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => dropdownMenu.classList.remove('active'));
     });
   }
 
-  // ===== FAQ аккордеон =====
+  // FAQ аккордеон
   document.querySelectorAll('.faq-q').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = btn.parentElement;
@@ -580,7 +623,7 @@
     });
   });
 
-  // ===== Отправка формы через Web3Forms =====
+  // Отправка формы через Web3Forms
   const form = document.getElementById('leadForm');
   const formMsg = document.getElementById('formMsg');
   const submitBtn = document.getElementById('submitBtn');
