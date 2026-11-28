@@ -609,66 +609,53 @@ class="ar">+</span></button>
     </div>
   </div>
 </footer>
-
 <script>
-  // ===== Бургер-меню =====
+  // Меню и FAQ (оставляем как было)
   const burger = document.getElementById('burger');
   const navLinks = document.getElementById('navLinks');
-  burger.addEventListener('click', () => 
-navLinks.classList.toggle('open'));
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', 
-() => navLinks.classList.remove('open')));
-
-  // ===== FAQ аккордеон =====
+  if(burger) burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  
   document.querySelectorAll('.faq-q').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = btn.parentElement;
-      const wasOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item').forEach(i => 
-i.classList.remove('open'));
-      if (!wasOpen) item.classList.add('open');
+      item.classList.toggle('open');
     });
   });
 
-  // ===== Отправка формы через Web3Forms =====
+  // УПРОЩЕННАЯ ОТПРАВКА ФОРМЫ
   const form = document.getElementById('leadForm');
   const formMsg = document.getElementById('formMsg');
   const submitBtn = document.getElementById('submitBtn');
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', function(e) {
     e.preventDefault();
     formMsg.className = 'form-msg';
-    formMsg.textContent = '';
-
+    formMsg.textContent = 'Отправляем...';
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Отправляем…';
 
-    try {
-      const data = new FormData(form);
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: data
-      });
-      const json = await res.json();
+    const data = new FormData(form);
 
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: data
+    })
+    .then(res => res.json())
+    .then(json => {
       if (json.success) {
         formMsg.className = 'form-msg ok';
-        formMsg.textContent = 'Спасибо! Заявка отправлена. Мы свяжемся с 
-вами в ближайшее время.';
+        formMsg.textContent = 'Спасибо! Заявка отправлена. Мы свяжемся с вами.';
         form.reset();
       } else {
         formMsg.className = 'form-msg err';
-        formMsg.textContent = 'Не удалось отправить заявку. Попробуйте ещё 
-раз или напишите на почту.';
+        formMsg.textContent = 'Ошибка: ' + (json.message || 'не удалось отправить');
       }
-    } catch (err) {
+    })
+    .catch(err => {
       formMsg.className = 'form-msg err';
-      formMsg.textContent = 'Ошибка сети. Проверьте подключение и попробуйте снова.';
-    } finally {
+      formMsg.textContent = 'Ошибка сети. Проверьте интернет.';
+    })
+    .finally(() => {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Отправить заявку';
-    }
+    });
   });
 </script>
-</body>
-</html>
