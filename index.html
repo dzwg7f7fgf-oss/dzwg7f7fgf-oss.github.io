@@ -40,17 +40,21 @@
   }
   .btn-outline:hover{background:var(--white);color:var(--navy)}
 
-  /* HEADER */
+  /* HEADER - Увеличенная шапка */
   header{
-    position:sticky;top:0;z-index:1000;background:rgba(15,39,66,.97);
-    backdrop-filter:blur(8px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);
+    position:sticky;top:0;z-index:1000;background:rgba(15,39,66,.98);
+    backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);
   }
-  .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 0;position:relative}
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:15px 0; /* Увеличили отступы сверху и снизу */
+    position:relative; min-height: 110px; /* Задали минимальную высоту шапки */
+  }
   
   /* Кнопка троеточия слева */
   .menu-toggle{
     background:transparent;border:none;color:#fff;cursor:pointer;
-    padding:8px;border-radius:50%;transition:0.2s;display:flex;align-items:center;justify-content:center;
+    padding:12px;border-radius:50%;transition:0.2s;display:flex;align-items:center;justify-content:center;
   }
   .menu-toggle:hover{background:rgba(255,255,255,0.1);color:var(--orange)}
 
@@ -60,13 +64,18 @@
     display:flex;align-items:center;justify-content:center;
   }
   .logo-center img{
-    height:60px;width:auto;object-fit:contain;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    height:90px; /* Сделали логотип большим */
+    width:auto;
+    object-fit:contain;
+    transition: transform 0.3s ease;
+  }
+  .logo-center:hover img {
+    transform: scale(1.05); /* Легкий эффект при наведении */
   }
 
   /* Справа (город) */
-  .nav-right{font-size:14px;color:#9fb3c8;font-weight:600;text-align:right}
-  .nav-right small{display:block;font-weight:400;font-size:11px;color:#6f859b;margin-top:2px}
+  .nav-right{font-size:15px;color:#e2e8f0;font-weight:700;text-align:right}
+  .nav-right small{display:block;font-weight:400;font-size:12px;color:#9fb3c8;margin-top:4px}
 
   /* Выпадающая шторка */
   .dropdown-menu{
@@ -203,6 +212,7 @@
   footer a:hover{color:var(--orange)}
   .footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;text-align:center;font-size:13px;color:#8fa3b8}
   .footer-logo{margin-bottom:16px; display:flex; align-items:center;}
+  .footer-logo img{ height: 60px; width: auto; }
 
   /* RESPONSIVE */
   @media(max-width:860px){
@@ -210,7 +220,8 @@
     .footer-grid{grid-template-columns:1fr 1fr}
     .hero h1{font-size:34px}
     .nav-right{display:none}
-    .logo-center img{height:50px}
+    .nav{ min-height: 80px; padding: 10px 0; }
+    .logo-center img{height:65px}
   }
   @media(max-width:520px){
     .footer-grid{grid-template-columns:1fr}
@@ -232,7 +243,7 @@
       
       <!-- Кнопка меню слева -->
       <button class="menu-toggle" id="menuBtn" aria-label="Меню">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="5" cy="12" r="2.5"></circle>
           <circle cx="12" cy="12" r="2.5"></circle>
           <circle cx="19" cy="12" r="2.5"></circle>
@@ -518,7 +529,7 @@
     <div class="footer-grid">
       <div>
         <div class="footer-logo">
-          <img src="logo1.png" alt="МастерЯр" style="height: 50px; width: auto;">
+          <img src="logo1.png" alt="МастерЯр">
         </div>
         <p>Мастера и помощь в Ярославле: переезды, грузчики, сантехника, электрика, ремонт и уборка. Оставьте заявку — рассчитаем стоимость.</p>
       </div>
