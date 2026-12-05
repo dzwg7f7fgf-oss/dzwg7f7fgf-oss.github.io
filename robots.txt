@@ -1,3 +1,3 @@
 User-agent: *
-Allow: /
 Sitemap: https://dzwg7f7fgf-oss.github.io/masteryar/sitemap1.xml
+Host: https://dzwg7f7fgf-oss.github.io
