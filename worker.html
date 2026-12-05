@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Регистрация исполнителя — МастерЯр</title>
+<meta name="description" content="Станьте исполнителем заказов в Ярославле. Заполните анкету.">
+<link rel="icon" type="image/png" href="icon2.png">
+<style>
+  /* Стили полностью повторяют главную страницу */
+  :root{
+    --navy:#0f2742;
+    --navy-light:#1b3a5c;
+    --orange:#f39c12;
+    --orange-dark:#d9860a;
+    --bg:#f7f9fc;
+    --text:#1e2a38;
+    --muted:#5b6b7c;
+    --white:#ffffff;
+    --radius:14px;
+    --shadow:0 8px 30px rgba(15,39,66,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;-webkit-user-select:none;user-select:none;}
+  .container{max-width:1140px;margin:0 auto;padding:0 20px}
+  a{text-decoration:none;color:inherit}
+  h1,h2,h3{line-height:1.2;color:var(--navy)}
+  section{padding:50px 0}
+  
+  .btn{display:inline-block;background:var(--orange);color:#fff;padding:14px 30px;border-radius:50px;font-weight:700;font-size:16px;border:none;cursor:pointer;transition:.2s;box-shadow:0 6px 18px rgba(243,156,18,.35);}
+  .btn:hover{background:var(--orange-dark);transform:translateY(-2px)}
+  
+  /* HEADER */
+  header{position:sticky;top:0;z-index:1000;background:rgba(15,39,66,.98);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 0;position:relative;min-height:160px;}
+  .menu-toggle{background:transparent;border:none;color:#fff;cursor:pointer;padding:12px;border-radius:50%;transition:0.2s;display:flex;align-items:center;justify-content:center;}
+  .menu-toggle:hover{background:rgba(255,255,255,0.1);color:var(--orange)}
+  .logo-center{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;}
+  .logo-center img{height:130px;width:auto;object-fit:contain;transition:transform 0.3s ease;pointer-events:none;}
+  .nav-right{font-size:15px;color:#e2e8f0;font-weight:700;text-align:right}
+  .nav-right small{display:block;font-weight:400;font-size:12px;color:#9fb3c8;margin-top:4px}
+
+  .dropdown-menu{display:none;position:absolute;top:100%;left:0;width:100%;background:var(--navy);flex-direction:column;box-shadow:0 10px 25px rgba(0,0,0,0.4);border-top:1px solid rgba(255,255,255,0.1);z-index:999;}
+  .dropdown-menu.active{display:flex}
+  .dropdown-menu a{padding:16px 24px;color:#fff;font-size:16px;border-bottom:1px solid rgba(255,255,255,0.05);transition:0.2s;}
+  .dropdown-menu a:hover{background:rgba(255,255,255,0.08);padding-left:32px;color:var(--orange)}
+
+  /* FORM СТИЛИ */
+  .form-wrap{display:grid;grid-template-columns:1fr;gap:30px;max-width:700px;margin:0 auto;}
+  form{background:var(--white);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);border:1px solid #eaf0f6;}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:14px;font-weight:600;margin-bottom:7px;color:var(--navy)}
+  .field label span{color:var(--orange)}
+  .field input,.field select,.field textarea{width:100%;padding:13px 15px;border:1.5px solid #dde6ef;border-radius:10px;font-size:15px;font-family:inherit;transition:.2s;background:#fbfdff;-webkit-user-select:text;user-select:text;}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(243,156,18,.15)}
+  .field textarea{min-height:90px;resize:vertical}
+  form .btn{width:100%;font-size:17px;padding:15px;margin-top:10px;}
+  .form-msg{display:none;margin-top:16px;padding:14px;border-radius:10px;font-size:15px;text-align:center}
+  .form-msg.ok{display:block;background:#e8f8ee;color:#1c7a43;border:1px solid #b9e6cb}
+  .form-msg.err{display:block;background:#fdecea;color:#b3261e;border:1px solid #f5c6c2}
+  
+  /* FOOTER */
+  footer{background:var(--navy);color:#c6d4e2;padding:50px 0 24px;font-size:14.5px;margin-top:40px;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;text-align:center;font-size:13px;color:#8fa3b8}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container">
+    <div class="nav">
+      <button class="menu-toggle" id="menuBtn" aria-label="Меню">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="5" cy="12" r="2.5"></circle><circle cx="12" cy="12" r="2.5"></circle><circle cx="19" cy="12" r="2.5"></circle></svg>
+      </button>
+      <a href="index.html" class="logo-center">
+        <img src="logo1.png" alt="МастерЯр">
+      </a>
+      <div class="nav-right">Ярославль<small>работаем по городу и области</small></div>
+    </div>
+  </div>
+  <!-- Меню -->
+  <div class="dropdown-menu" id="dropdownMenu">
+    <a href="index.html">На главную</a>
+    <a href="index.html#services">Услуги</a>
+    <a href="index.html#zayavka">Оставить заявку</a>
+  </div>
+</header>
+
+<!-- ФОРМА -->
+<section>
+  <div class="container">
+    <div class="form-wrap">
+      <div style="text-align:center; margin-bottom: 20px;">
+        <h2 style="font-size:32px; margin-bottom:10px;">Стать исполнителем</h2>
+        <p style="color:var(--muted)">Заполните анкету. Мы свяжемся с вами, если появятся подходящие заказы.</p>
+      </div>
+
+      <form id="workerForm">
+        <!-- Ключ Web3Forms и настройка темы письма -->
+        <input type="hidden" name="access_key" value="01eef8ea-ca96-4d0c-a2bb-faa176cd04bf">
+        <input type="hidden" name="subject" value="Персонал: Новая заявка от исполнителя">
+        <input type="hidden" name="from_name" value="МастерЯр — Анкета исполнителя">
+        <input type="checkbox" name="botcheck" style="display:none">
+
+        <div class="field">
+          <label>Фамилия и Имя <span>*</span></label>
+          <input type="text" name="ФИО" placeholder="Иванов Иван" required>
+        </div>
+        
+        <div class="field">
+          <label>Возраст <span>*</span></label>
+          <input type="number" name="Возраст" placeholder="Например, 30" min="18" max="80" required>
+        </div>
+
+        <div class="field">
+          <label>Район города <span>*</span></label>
+          <input type="text" name="Район" placeholder="Например, Дзержинский" required>
+        </div>
+
+        <div class="field">
+          <label>Номер мобильного телефона <span>*</span></label>
+          <input type="tel" name="Телефон" placeholder="+7 (___) ___-__-__" required>
+        </div>
+
+        <div class="field">
+          <label>Навыки или опыт работы <span>*</span></label>
+          <textarea name="Опыт" placeholder="Опишите, что вы умеете делать (сантехника, электрика, грузчик и т.д.)" required></textarea>
+        </div>
+
+        <div class="field">
+          <label>Желаемый график работы <span>*</span></label>
+          <select name="График" required>
+            <option value="">Выберите время</option>
+            <option value="Полный день (с 8:00 до 19:00)">Полный день (с 8:00 до 19:00)</option>
+            <option value="Первая половина дня (с 8:00 до 14:00)">Первая половина дня (с 8:00 до 14:00)</option>
+            <option value="Вторая половина дня (с 14:00 до 19:00)">Вторая половина дня (с 14:00 до 19:00)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Наличие простого набора инструмента <span>*</span></label>
+          <select name="Инструмент" required>
+            <option value="">Выберите</option>
+            <option value="Да">Да</option>
+            <option value="Нет">Нет</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Наличие авто <span>*</span></label>
+          <select name="Авто" required>
+            <option value="">Выберите</option>
+            <option value="Да">Да</option>
+            <option value="Нет">Нет</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">Отправить анкету</button>
+        <div class="form-msg" id="formMsg"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom">© 2025 «МастерЯр». Все права защищены.</div>
+  </div>
+</footer>
+
+<script>
+  // Работа выпадающего меню
+  const menuBtn = document.getElementById('menuBtn');
+  const dropdownMenu = document.getElementById('dropdownMenu');
+  if(menuBtn) {
+    menuBtn.addEventListener('click', () => dropdownMenu.classList.toggle('active'));
+  }
+
+  // Отправка формы через Web3Forms
+  const form = document.getElementById('workerForm');
+  const formMsg = document.getElementById('formMsg');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    formMsg.className = 'form-msg';
+    formMsg.textContent = 'Отправляем...';
+    submitBtn.disabled = true;
+
+    const data = new FormData(form);
+
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: data
+    })
+    .then(res => res.json())
+    .then(json => {
+      if (json.success) {
+        formMsg.className = 'form-msg ok';
+        formMsg.textContent = 'Спасибо! Анкета отправлена. Мы свяжемся с вами.';
+        form.reset();
+      } else {
+        formMsg.className = 'form-msg err';
+        formMsg.textContent = 'Ошибка: ' + (json.message || 'не удалось отправить');
+      }
+    })
+    .catch(err => {
+      formMsg.className = 'form-msg err';
+      formMsg.textContent = 'Ошибка сети. Проверьте интернет.';
+    })
+    .finally(() => {
+      submitBtn.disabled = false;
+    });
+  });
+</script>
+</body>
+</html>
