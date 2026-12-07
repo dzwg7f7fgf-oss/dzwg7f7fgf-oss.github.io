@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отзывы клиентов — МастерЯр</title>
+<meta name="description" content="Отзывы о работе мастеров и грузчиков в Ярославле. Оцените нашу работу.">
+<link rel="icon" type="image/png" href="icon2.png">
+
+<style>
+  /* Копируем стили с главной страницы для единого дизайна */
+  :root{
+    --navy:#0f2742; --navy-light:#1b3a5c; --orange:#f39c12; --orange-dark:#d9860a;
+    --bg:#f7f9fc; --text:#1e2a38; --muted:#5b6b7c; --white:#ffffff;
+    --radius:14px; --shadow:0 8px 30px rgba(15,39,66,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;}
+  .container{max-width:1140px;margin:0 auto;padding:0 20px}
+  a{text-decoration:none;color:inherit}
+  section{padding:50px 0}
+  .btn{display:inline-block;background:var(--orange);color:#fff;padding:14px 30px;border-radius:50px;font-weight:700;font-size:16px;border:none;cursor:pointer;transition:.2s;box-shadow:0 6px 18px rgba(243,156,18,.35);}
+  .btn:hover{background:var(--orange-dark);transform:translateY(-2px)}
+  
+  /* HEADER */
+  header{position:sticky;top:0;z-index:1000;background:rgba(15,39,66,.98);backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 0;position:relative;min-height:160px;}
+  .menu-toggle{background:transparent;border:none;color:#fff;cursor:pointer;padding:12px;border-radius:50%;display:flex;}
+  .logo-center{position:absolute;left:50%;transform:translateX(-50%);display:flex;}
+  .logo-center img{height:130px;width:auto;object-fit:contain;pointer-events:none;}
+  .nav-right{font-size:15px;color:#e2e8f0;font-weight:700;text-align:right}
+  .nav-right small{display:block;font-weight:400;font-size:12px;color:#9fb3c8;margin-top:4px}
+  .dropdown-menu{display:none;position:absolute;top:100%;left:0;width:100%;background:var(--navy);flex-direction:column;box-shadow:0 10px 25px rgba(0,0,0,0.4);z-index:999;}
+  .dropdown-menu.active{display:flex}
+  .dropdown-menu a{padding:16px 24px;color:#fff;font-size:16px;border-bottom:1px solid rgba(255,255,255,0.05);transition:0.2s;}
+  .dropdown-menu a:hover{background:rgba(255,255,255,0.08);padding-left:32px;color:var(--orange)}
+
+  /* СТИЛИ ОТЗЫВОВ */
+  .form-wrap{max-width:700px;margin:0 auto;background:var(--white);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);border:1px solid #eaf0f6;margin-bottom:40px;}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:14px;font-weight:600;margin-bottom:7px;color:var(--navy)}
+  .field input,.field textarea{width:100%;padding:13px 15px;border:1.5px solid #dde6ef;border-radius:10px;font-size:15px;background:#fbfdff;}
+  .field textarea{min-height:100px;resize:vertical}
+  
+  /* ЗВЕЗДЫ */
+  .stars-container { display: flex; gap: 5px; font-size: 36px; cursor: pointer; margin-bottom: 15px; }
+  .star { color: #dde6ef; transition: color 0.2s; }
+  .star.active { color: var(--orange); }
+
+  /* ОШИБКИ */
+  .error-msg { display:none; background:#fdecea; color:#b3261e; border:1px solid #f5c6c2; padding:14px; border-radius:10px; margin-bottom:20px; text-align:center; font-weight:600; }
+  
+  /* СПИСОК ОТЗЫВОВ */
+  .review-list { max-width:700px; margin: 0 auto; }
+  .review-card { background:var(--white); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:15px; border-left: 4px solid var(--orange); }
+  .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .review-name { font-weight: 700; color: var(--navy); font-size: 18px; }
+  .review-stars { color: var(--orange); font-size: 18px; letter-spacing: 2px; }
+  .review-text { color: var(--text); font-size: 15px; }
+  .review-date { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: right; }
+
+  footer{background:var(--navy);color:#c6d4e2;padding:50px 0 24px;font-size:14.5px;margin-top:40px;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:20px;text-align:center;font-size:13px;color:#8fa3b8}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container">
+    <div class="nav">
+      <button class="menu-toggle" id="menuBtn" aria-label="Меню">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="5" cy="12" r="2.5"></circle><circle cx="12" cy="12" r="2.5"></circle><circle cx="19" cy="12" r="2.5"></circle></svg>
+      </button>
+      <a href="index.html" class="logo-center"><img src="logo1.png" alt="МастерЯр"></a>
+      <div class="nav-right">Ярославль<small>работаем по городу и области</small></div>
+    </div>
+  </div>
+  <div class="dropdown-menu" id="dropdownMenu">
+    <a href="index.html">На главную</a>
+    <a href="index.html#zayavka">Оставить заявку</a>
+    <a href="worker.html">Регистрация исполнителя</a>
+  </div>
+</header>
+
+<!-- ОТЗЫВЫ -->
+<section>
+  <div class="container">
+    <div style="text-align:center; margin-bottom: 30px;">
+      <h2 style="font-size:32px; color: var(--navy);">Отзывы наших клиентов</h2>
+      <p style="color:var(--muted)">Ваше мнение помогает нам становиться лучше!</p>
+    </div>
+
+    <div class="form-wrap">
+      <div id="errorBox" class="error-msg"></div>
+      
+      <form id="reviewForm">
+        <div class="field">
+          <label>Ваше имя или никнейм <span style="color:red">*</span></label>
+          <input type="text" id="userName" placeholder="Как вас называть?" required>
+        </div>
+
+        <div class="field">
+          <label>Оценка <span style="color:red">*</span></label>
+          <div class="stars-container" id="starsContainer">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <input type="hidden" id="ratingValue" value="0">
+        </div>
+
+        <div class="field">
+          <label>Комментарий (необязательно)</label>
+          <textarea id="userComment" placeholder="Расскажите о вашем опыте..."></textarea>
+        </div>
+
+        <button type="submit" class="btn">Оставить отзыв</button>
+      </form>
+    </div>
+
+    <!-- СПИСОК ОТЗЫВОВ -->
+    <div class="review-list" id="reviewsList">
+      <!-- Сюда будут добавляться отзывы -->
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom">© 2025 «МастерЯр». Все права защищены.</div>
+  </div>
+</footer>
+
+<script>
+  // Меню
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('dropdownMenu').classList.toggle('active');
+  });
+
+  // ЛОГИКА ЗВЕЗД
+  const stars = document.querySelectorAll('.star');
+  const ratingInput = document.getElementById('ratingValue');
+  
+  stars.forEach(star => {
+    star.addEventListener('click', function() {
+      const value = this.getAttribute('data-val');
+      ratingInput.value = value;
+      
+      stars.forEach(s => s.classList.remove('active'));
+      for(let i = 0; i < value; i++) {
+        stars[i].classList.add('active');
+      }
+    });
+  });
+
+  // ФИЛЬТРЫ ЦЕНЗУРЫ
+  const badWords = ['хуй', 'пизд', 'бля', 'еб', 'сук', 'муд', 'долбо', 'гандон']; // Корни матов
+  const negativePhrases = ['плохой мастер', 'ужасно сделали', 'плохо', 'не приехал', 'отвратительно', 'обман', 'мошен', 'развод', 'хамство', 'испортили'];
+
+  function containsCensorship(text) {
+    const normalized = text.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '');
+    // Проверка на мат
+    for (let word of badWords) {
+      if (normalized.includes(word)) return 'bad';
+    }
+    // Проверка на негатив
+    for (let phrase of negativePhrases) {
+      if (normalized.includes(phrase)) return 'negative';
+    }
+    return false;
+  }
+
+  // ОТПРАВКА И СОХРАНЕНИЕ
+  const form = document.getElementById('reviewForm');
+  const errorBox = document.getElementById('errorBox');
+  const reviewsList = document.getElementById('reviewsList');
+
+  // Загрузка отзывов при открытии страницы
+  function loadReviews() {
+    const saved = localStorage.getItem('masteryar_reviews');
+    if (saved) {
+      const reviews = JSON.parse(saved);
+      reviewsList.innerHTML = '';
+      reviews.reverse().forEach(rev => {
+        const starsHtml = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+        reviewsList.innerHTML += `
+          <div class="review-card">
+            <div class="review-header">
+              <span class="review-name">${rev.name}</span>
+              <span class="review-stars">${starsHtml}</span>
+            </div>
+            <div class="review-text">${rev.comment ? rev.comment : 'Без комментария'}</div>
+            <div class="review-date">${rev.date}</div>
+          </div>
+        `;
+      });
+    }
+  }
+  loadReviews();
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    errorBox.style.display = 'none';
+    
+    const name = document.getElementById('userName').value.trim();
+    const rating = ratingInput.value;
+    const comment = document.getElementById('userComment').value.trim();
+
+    if (rating === '0') {
+      errorBox.textContent = 'Пожалуйста, поставьте оценку (нажмите на звезды).';
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    // Проверка имени на мат
+    const nameCheck = containsCensorship(name);
+    if (nameCheck === 'bad') {
+      errorBox.textContent = 'Имя содержит недопустимые выражения. Пожалуйста, будьте вежливы.';
+      errorBox.style.display = 'block';
+      return;
+    }
+
+    // Проверка комментария
+    if (comment) {
+      const commentCheck = containsCensorship(comment);
+      if (commentCheck === 'bad' || commentCheck === 'negative') {
+        // Выдаем именно тот текст, который ты просил
+        errorBox.textContent = 'Повторите попытку позднее, ведутся технические работы на стороне сервера.';
+        errorBox.style.display = 'block';
+        return;
+      }
+    }
+
+    // Если всё ок — сохраняем
+    const newReview = {
+      name: name,
+      rating: parseInt(rating),
+      comment: comment,
+      date: new Date().toLocaleString('ru-RU')
+    };
+
+    let reviews = [];
+    const saved = localStorage.getItem('masteryar_reviews');
+    if (saved) reviews = JSON.parse(saved);
+    reviews.push(newReview);
+    localStorage.setItem('masteryar_reviews', JSON.stringify(reviews));
+
+    // Очищаем форму и перезагружаем список
+    form.reset();
+    ratingInput.value = '0';
+    stars.forEach(s => s.classList.remove('active'));
+    loadReviews();
+
+    // Успешное сообщение (зеленое)
+    errorBox.style.background = '#e8f8ee';
+    errorBox.style.color = '#1c7a43';
+    errorBox.style.borderColor = '#b9e6cb';
+    errorBox.textContent = 'Спасибо за ваш отзыв!';
+    errorBox.style.display = 'block';
+    
+    // Возвращаем стили ошибки через 3 секунды
+    setTimeout(() => {
+      errorBox.style.background = '#fdecea';
+      errorBox.style.color = '#b3261e';
+      errorBox.style.borderColor = '#f5c6c2';
+      errorBox.style.display = 'none';
+    }, 3000);
+  });
+</script>
+</body>
+</html>
