@@ -6,9 +6,9 @@
 <title>Отзывы клиентов — МастерЯр</title>
 <meta name="description" content="Отзывы о работе мастеров и грузчиков в Ярославле. Оцените нашу работу.">
 <link rel="icon" type="image/png" href="icon2.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-  /* Копируем стили с главной страницы для единого дизайна */
   :root{
     --navy:#0f2742; --navy-light:#1b3a5c; --orange:#f39c12; --orange-dark:#d9860a;
     --bg:#f7f9fc; --text:#1e2a38; --muted:#5b6b7c; --white:#ffffff;
@@ -135,73 +135,69 @@
 </footer>
 
 <script>
-  // Меню
-  document.getElementById('menuBtn').addEventListener('click', () => {
+// --- ИНИЦИАЛИЗАЦИЯ SUPABASE ---
+const SUPABASE_URL = 'https://pqqyvuyywfocrigzusqz.supabase.co'; 
+const SUPABASE_ANON_KEY = 'sb_publishable_UCGh0KFA_4COqEbCxHih2g_UBsfV-oT'; 
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// --- МЕНЮ ---
+document.getElementById('menuBtn').addEventListener('click', () => {
     document.getElementById('dropdownMenu').classList.toggle('active');
-  });
+});
 
-  // ЛОГИКА ЗВЕЗД
-  const stars = document.querySelectorAll('.star');
-  const ratingInput = document.getElementById('ratingValue');
-  
-  stars.forEach(star => {
+// --- ЛОГИКА ЗВЕЗД ---
+const stars = document.querySelectorAll('.star');
+const ratingInput = document.getElementById('ratingValue');
+stars.forEach(star => {
     star.addEventListener('click', function() {
-      const value = this.getAttribute('data-val');
-      ratingInput.value = value;
-      
-      stars.forEach(s => s.classList.remove('active'));
-      for(let i = 0; i < value; i++) {
-        stars[i].classList.add('active');
-      }
+        const value = this.getAttribute('data-val');
+        ratingInput.value = value;
+        stars.forEach(s => s.classList.remove('active'));
+        for(let i = 0; i < value; i++) {
+            stars[i].classList.add('active');
+        }
     });
-  });
+});
 
-  // ФИЛЬТРЫ ЦЕНЗУРЫ
-  const badWords = ['хуй', 'пизд', 'бля', 'еб', 'сук', 'муд', 'долбо', 'гандон']; // Корни матов
-  const negativePhrases = ['плохой мастер', 'ужасно сделали', 'плохо', 'не приехал', 'отвратительно', 'обман', 'мошен', 'развод', 'хамство', 'испортили'];
+const reviewsList = document.getElementById('reviewsList');
+const errorBox = document.getElementById('errorBox');
 
-  function containsCensorship(text) {
-    const normalized = text.toLowerCase().replace(/[^a-zа-яё0-9\s]/gi, '');
-    // Проверка на мат
-    for (let word of badWords) {
-      if (normalized.includes(word)) return 'bad';
+// --- ОТОБРАЖЕНИЕ ОТЗЫВОВ (ТОЛЬКО ОДОБРЕННЫХ) ---
+async function loadReviews() {
+    reviewsList.innerHTML = '<p style="text-align:center; color:#666;">Загрузка отзывов...</p>';
+    
+    let { data: reviews, error } = await supabase
+        .from('reviews')
+        .select('*')
+        .eq('status', 'approved') // Показываем только одобренные
+        .order('created_at', { ascending: false });
+
+    if (error || !reviews || reviews.length === 0) {
+        reviewsList.innerHTML = '<p style="text-align:center; color:#666;">Пока нет опубликованных отзывов. Будьте первым!</p>';
+        return;
     }
-    // Проверка на негатив
-    for (let phrase of negativePhrases) {
-      if (normalized.includes(phrase)) return 'negative';
-    }
-    return false;
-  }
 
-  // ОТПРАВКА И СОХРАНЕНИЕ
-  const form = document.getElementById('reviewForm');
-  const errorBox = document.getElementById('errorBox');
-  const reviewsList = document.getElementById('reviewsList');
-
-  // Загрузка отзывов при открытии страницы
-  function loadReviews() {
-    const saved = localStorage.getItem('masteryar_reviews');
-    if (saved) {
-      const reviews = JSON.parse(saved);
-      reviewsList.innerHTML = '';
-      reviews.reverse().forEach(rev => {
+    reviewsList.innerHTML = '';
+    reviews.forEach(rev => {
         const starsHtml = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+        const date = new Date(rev.created_at).toLocaleString('ru-RU');
         reviewsList.innerHTML += `
-          <div class="review-card">
-            <div class="review-header">
-              <span class="review-name">${rev.name}</span>
-              <span class="review-stars">${starsHtml}</span>
+            <div class="review-card">
+                <div class="review-header">
+                    <span class="review-name">${rev.name}</span>
+                    <div><span class="review-stars">${starsHtml}</span></div>
+                </div>
+                <div class="review-text">${rev.comment ? rev.comment : 'Без комментария'}</div>
+                <div class="review-date">${date}</div>
             </div>
-            <div class="review-text">${rev.comment ? rev.comment : 'Без комментария'}</div>
-            <div class="review-date">${rev.date}</div>
-          </div>
         `;
-      });
-    }
-  }
-  loadReviews();
+    });
+}
+loadReviews();
 
-  form.addEventListener('submit', function(e) {
+// --- ОТПРАВКА ОТЗЫВА (НА МОДЕРАЦИЮ) ---
+const form = document.getElementById('reviewForm');
+form.addEventListener('submit', async function(e) {
     e.preventDefault();
     errorBox.style.display = 'none';
     
@@ -210,65 +206,55 @@
     const comment = document.getElementById('userComment').value.trim();
 
     if (rating === '0') {
-      errorBox.textContent = 'Пожалуйста, поставьте оценку (нажмите на звезды).';
-      errorBox.style.display = 'block';
-      return;
-    }
-
-    // Проверка имени на мат
-    const nameCheck = containsCensorship(name);
-    if (nameCheck === 'bad') {
-      errorBox.textContent = 'Имя содержит недопустимые выражения. Пожалуйста, будьте вежливы.';
-      errorBox.style.display = 'block';
-      return;
-    }
-
-    // Проверка комментария
-    if (comment) {
-      const commentCheck = containsCensorship(comment);
-      if (commentCheck === 'bad' || commentCheck === 'negative') {
-        // Выдаем именно тот текст, который ты просил
-        errorBox.textContent = 'Повторите попытку позднее, ведутся технические работы на стороне сервера.';
+        errorBox.style.background = '#fdecea';
+        errorBox.style.color = '#b3261e';
+        errorBox.textContent = 'Пожалуйста, поставьте оценку (нажмите на звезды).';
         errorBox.style.display = 'block';
         return;
-      }
     }
 
-    // Если всё ок — сохраняем
-    const newReview = {
-      name: name,
-      rating: parseInt(rating),
-      comment: comment,
-      date: new Date().toLocaleString('ru-RU')
-    };
+    const reviewId = Date.now(); // Уникальный ID для отзыва
 
-    let reviews = [];
-    const saved = localStorage.getItem('masteryar_reviews');
-    if (saved) reviews = JSON.parse(saved);
-    reviews.push(newReview);
-    localStorage.setItem('masteryar_reviews', JSON.stringify(reviews));
+    // 1. Сохраняем в базу со статусом 'pending'
+    await supabase.from('reviews').insert([{ 
+        id: reviewId, 
+        name: name, 
+        rating: parseInt(rating), 
+        comment: comment, 
+        status: 'pending' 
+    }]);
 
-    // Очищаем форму и перезагружаем список
+    // 2. Отправляем письмо через Web3Forms
+    const formData = new FormData();
+    formData.append("access_key", "01eef8ea-ca96-4d0c-a2bb-faa176cd04bf");
+    formData.append("subject", "Оставлен новый отзыв");
+    formData.append("Имя клиента", name);
+    formData.append("Оценка", rating + " из 5");
+    formData.append("Комментарий", comment || "Без комментария");
+    
+    // Генерируем ссылку для публикации
+    const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+    const publishLink = baseUrl + `approve.html?id=${reviewId}`;
+    formData.append("Кнопка_Опубликовать", publishLink);
+
+    fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: formData
+    });
+
+    // 3. Показываем сообщение клиенту
     form.reset();
     ratingInput.value = '0';
     stars.forEach(s => s.classList.remove('active'));
-    loadReviews();
-
-    // Успешное сообщение (зеленое)
+    
     errorBox.style.background = '#e8f8ee';
     errorBox.style.color = '#1c7a43';
     errorBox.style.borderColor = '#b9e6cb';
-    errorBox.textContent = 'Спасибо за ваш отзыв!';
+    errorBox.textContent = 'Публикуем ваш отзыв, вы помогаете нам становиться лучше!';
     errorBox.style.display = 'block';
     
-    // Возвращаем стили ошибки через 3 секунды
-    setTimeout(() => {
-      errorBox.style.background = '#fdecea';
-      errorBox.style.color = '#b3261e';
-      errorBox.style.borderColor = '#f5c6c2';
-      errorBox.style.display = 'none';
-    }, 3000);
-  });
+    setTimeout(() => { errorBox.style.display = 'none'; }, 5000);
+});
 </script>
 </body>
 </html>
