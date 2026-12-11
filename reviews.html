@@ -241,15 +241,24 @@ form.addEventListener('submit', async function(e) {
 
     const reviewId = Date.now();
 
-    // 1. Сохраняем в базу (если она работает)
+       // 1. Сохраняем в базу (с проверкой ошибок)
     if (supabaseClient) {
-        await supabaseClient.from('reviews').insert([{ 
+        const { error } = await supabaseClient.from('reviews').insert([{ 
             id: reviewId, 
             name: name, 
             rating: parseInt(rating), 
             comment: comment, 
             status: 'pending' 
         }]);
+
+        if (error) {
+            console.error("Ошибка БД:", error);
+            errorBox.style.background = '#fdecea';
+            errorBox.style.color = '#b3261e';
+            errorBox.textContent = 'ОШИБКА БАЗЫ: ' + error.message; 
+            errorBox.style.display = 'block';
+            return; // Останавливаем отправку, если не сохранилось
+        }
     }
 
     // 2. Отправляем письмо через Web3Forms
