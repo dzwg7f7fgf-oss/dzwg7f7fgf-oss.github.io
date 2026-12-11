@@ -11,6 +11,7 @@
     h1 { color: #0f2742; font-size: 24px; margin-bottom: 15px; }
     .btn { display: inline-block; background: #f39c12; color: #fff; padding: 12px 25px; border-radius: 50px; text-decoration: none; font-weight: bold; margin-top: 20px; }
     .error-text { color: #b3261e; background: #fdecea; padding: 15px; border-radius: 8px; word-break: break-all; font-size: 14px; text-align: left; margin-bottom: 15px; }
+    .success-text { color: #1c7a43; background: #e8f8ee; padding: 15px; border-radius: 8px; font-size: 16px; text-align: center; margin-bottom: 15px; }
 </style>
 </head>
 <body>
@@ -20,10 +21,21 @@
     </div>
 
 <script>
+    // Перехватываем любые ошибки JavaScript и показываем их на экране
+    window.onerror = function(msg, url, line, col, error) {
+        document.getElementById('content').innerHTML = `
+            <h1>Ошибка JavaScript!</h1>
+            <div class="error-text">
+                <b>Текст:</b> ${msg}<br>
+                <b>Строка:</b> ${line}
+            </div>
+        `;
+        return false;
+    };
+
     const SUPABASE_URL = 'https://pqqyvuyywfocrigzusqz.supabase.co'; 
     const SUPABASE_ANON_KEY = 'sb_publishable_UCGh0KFA_4COqEbCxHih2g_UBsfV-oT'; 
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    
     const urlParams = new URLSearchParams(window.location.search);
     const reviewId = urlParams.get('id');
 
@@ -34,43 +46,48 @@
         }
 
         try {
-            // Пытаемся обновить статус и запрашиваем обновленные данные
-            const { data, error } = await supabase
-                .from('reviews')
-                .update({ status: 'approved' })
-                .eq('id', reviewId)
-                .select();
+            // Инициализируем базу
+            const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-            if (error) {
-                // Если база данных вернула ошибку (например, нет прав)
-                document.getElementById('content').innerHTML = `
-                    <h1>Ошибка базы данных!</h1>
-                    <div class="error-text">
-                        <b>Сообщение:</b> ${error.message}<br>
-                        <b>Детали:</b> ${error.details || 'нет'}
-                    </div>
-                    <p>Скорее всего, в Supabase не настроены политики доступа (RLS).</p>
-                `;
-                console.error(error);
-            } else if (!data || data.length === 0) {
-                // Если запрос прошел успешно, но запись с таким ID не найдена
+            // 1. Пытаемся найти отзыв по ID (чтобы понять, сохранился ли он вообще)
+            const { data: existing, error: findError } = await supabase
+                .from('reviews')
+                .select('*')
+                .eq('id', reviewId);
+
+            if (findError) throw new Error("Ошибка поиска: " + findError.message);
+            
+            if (!existing || existing.length === 0) {
                 document.getElementById('content').innerHTML = `
                     <h1>Отзыв не найден</h1>
                     <div class="error-text">
-                        В базе нет отзыва с ID: ${reviewId}.<br>
-                        Значит, при отправке на сайте произошла ошибка, и отзыв не сохранился в базу.
+                        В базе нет отзыва с ID: <b>${reviewId}</b>.<br><br>
+                        Это значит, что когда клиент отправлял отзыв на сайте, он <b>не сохранился в базу</b>. (Возможно, из-за ошибки в политиках доступа Supabase).
                     </div>
                 `;
-            } else {
-                // Все отлично
-                document.getElementById('content').innerHTML = `
-                    <h1 style="color: #27ae60;">Отзыв опубликован!</h1>
-                    <p>Теперь его видят все посетители сайта.</p>
-                    <a href="reviews.html" class="btn">Перейти к отзывам</a>
-                `;
+                return;
             }
+
+            // 2. Если отзыв найден, меняем его статус на 'approved'
+            const { error: updateError } = await supabase
+                .from('reviews')
+                .update({ status: 'approved' })
+                .eq('id', reviewId);
+
+            if (updateError) throw new Error("Ошибка обновления: " + updateError.message + ". Проверьте, есть ли в Supabase политика UPDATE.");
+
+            // 3. Все отлично
+            document.getElementById('content').innerHTML = `
+                <h1>Готово!</h1>
+                <div class="success-text">Отзыв опубликован! Теперь его видят все посетители.</div>
+                <a href="reviews.html" class="btn">Перейти к отзывам</a>
+            `;
+
         } catch (err) {
-            document.getElementById('content').innerHTML = `<h1>Критическая ошибка!</h1><div class="error-text">${err.message}</div>`;
+            document.getElementById('content').innerHTML = `
+                <h1>Ошибка!</h1>
+                <div class="error-text">${err.message}</div>
+            `;
         }
     }
 
