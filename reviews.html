@@ -42,9 +42,10 @@
   .field input,.field textarea{width:100%;padding:13px 15px;border:1.5px solid #dde6ef;border-radius:10px;font-size:15px;background:#fbfdff;}
   .field textarea{min-height:100px;resize:vertical}
   
-  /* ЗВЕЗДЫ */
-  .stars-container { display: flex; gap: 5px; font-size: 36px; cursor: pointer; margin-bottom: 15px; }
-  .star { color: #dde6ef; transition: color 0.2s; }
+  /* ЗВЕЗДЫ (Обновленный CSS для кликов) */
+  .stars-container { display: flex; gap: 5px; font-size: 40px; cursor: pointer; margin-bottom: 15px; user-select: none; }
+  .star { color: #dde6ef; transition: color 0.2s, transform 0.1s; display: inline-block; }
+  .star:hover { transform: scale(1.1); }
   .star.active { color: var(--orange); }
 
   /* ОШИБКИ */
@@ -135,41 +136,62 @@
 </footer>
 
 <script>
-// --- ИНИЦИАЛИЗАЦИЯ SUPABASE ---
-const SUPABASE_URL = 'https://pqqyvuyywfocrigzusqz.supabase.co'; 
-const SUPABASE_ANON_KEY = 'sb_publishable_UCGh0KFA_4COqEbCxHih2g_UBsfV-oT'; 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ==========================================
+// 1. СНАЧАЛА ЗАПУСКАЕМ ИНТЕРФЕЙС (МЕНЮ И ЗВЕЗДЫ)
+// ==========================================
 
 // --- МЕНЮ ---
 document.getElementById('menuBtn').addEventListener('click', () => {
     document.getElementById('dropdownMenu').classList.toggle('active');
 });
 
-// --- ЛОГИКА ЗВЕЗД ---
+// --- КЛИКИ ПО ЗВЕЗДАМ ---
 const stars = document.querySelectorAll('.star');
 const ratingInput = document.getElementById('ratingValue');
+
 stars.forEach(star => {
     star.addEventListener('click', function() {
-        const value = this.getAttribute('data-val');
-        ratingInput.value = value;
+        // Получаем значение звезды (1-5)
+        const value = parseInt(this.getAttribute('data-val'));
+        ratingInput.value = value; // Записываем в скрытое поле
+        
+        // Сначала убираем класс active у всех звезд
         stars.forEach(s => s.classList.remove('active'));
+        
+        // Добавляем класс active всем звездам до нажатой включительно
         for(let i = 0; i < value; i++) {
             stars[i].classList.add('active');
         }
     });
 });
 
+
+// ==========================================
+// 2. ЗАТЕМ ПОДКЛЮЧАЕМ БАЗУ ДАННЫХ
+// ==========================================
+const SUPABASE_URL = 'https://pqqyvuyywfocrigzusqz.supabase.co'; 
+const SUPABASE_ANON_KEY = 'sb_publishable_UCGh0KFA_4COqEbCxHih2g_UBsfV-oT'; 
+let supabaseClient = null;
+
+try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} catch (error) {
+    console.error("Ошибка инициализации Supabase:", error);
+}
+
 const reviewsList = document.getElementById('reviewsList');
 const errorBox = document.getElementById('errorBox');
 
-// --- ОТОБРАЖЕНИЕ ОТЗЫВОВ (ТОЛЬКО ОДОБРЕННЫХ) ---
+// --- ОТОБРАЖЕНИЕ ОТЗЫВОВ ---
 async function loadReviews() {
+    if (!supabaseClient) return; // Если база не подключилась, не грузим
+
     reviewsList.innerHTML = '<p style="text-align:center; color:#666;">Загрузка отзывов...</p>';
     
-    let { data: reviews, error } = await supabase
+    let { data: reviews, error } = await supabaseClient
         .from('reviews')
         .select('*')
-        .eq('status', 'approved') // Показываем только одобренные
+        .eq('status', 'approved')
         .order('created_at', { ascending: false });
 
     if (error || !reviews || reviews.length === 0) {
@@ -193,9 +215,13 @@ async function loadReviews() {
         `;
     });
 }
-loadReviews();
 
-// --- ОТПРАВКА ОТЗЫВА (НА МОДЕРАЦИЮ) ---
+// Загружаем отзывы, если база доступна
+if (supabaseClient) {
+    loadReviews();
+}
+
+// --- ОТПРАВКА ОТЗЫВА ---
 const form = document.getElementById('reviewForm');
 form.addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -213,16 +239,18 @@ form.addEventListener('submit', async function(e) {
         return;
     }
 
-    const reviewId = Date.now(); // Уникальный ID для отзыва
+    const reviewId = Date.now();
 
-    // 1. Сохраняем в базу со статусом 'pending'
-    await supabase.from('reviews').insert([{ 
-        id: reviewId, 
-        name: name, 
-        rating: parseInt(rating), 
-        comment: comment, 
-        status: 'pending' 
-    }]);
+    // 1. Сохраняем в базу (если она работает)
+    if (supabaseClient) {
+        await supabaseClient.from('reviews').insert([{ 
+            id: reviewId, 
+            name: name, 
+            rating: parseInt(rating), 
+            comment: comment, 
+            status: 'pending' 
+        }]);
+    }
 
     // 2. Отправляем письмо через Web3Forms
     const formData = new FormData();
@@ -232,7 +260,6 @@ form.addEventListener('submit', async function(e) {
     formData.append("Оценка", rating + " из 5");
     formData.append("Комментарий", comment || "Без комментария");
     
-    // Генерируем ссылку для публикации
     const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
     const publishLink = baseUrl + `approve.html?id=${reviewId}`;
     formData.append("Кнопка_Опубликовать", publishLink);
