@@ -7,9 +7,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
     body { font-family: 'Segoe UI', sans-serif; background: #f7f9fc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; color: #1e2a38; text-align: center; }
-    .box { background: #fff; padding: 40px; border-radius: 14px; box-shadow: 0 8px 30px rgba(15,39,66,.1); max-width: 400px; }
+    .box { background: #fff; padding: 40px; border-radius: 14px; box-shadow: 0 8px 30px rgba(15,39,66,.1); max-width: 500px; width: 90%; }
     h1 { color: #0f2742; font-size: 24px; margin-bottom: 15px; }
     .btn { display: inline-block; background: #f39c12; color: #fff; padding: 12px 25px; border-radius: 50px; text-decoration: none; font-weight: bold; margin-top: 20px; }
+    .error-text { color: #b3261e; background: #fdecea; padding: 15px; border-radius: 8px; word-break: break-all; font-size: 14px; text-align: left; margin-bottom: 15px; }
 </style>
 </head>
 <body>
@@ -23,7 +24,6 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_UCGh0KFA_4COqEbCxHih2g_UBsfV-oT'; 
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Получаем ID отзыва из ссылки
     const urlParams = new URLSearchParams(window.location.search);
     const reviewId = urlParams.get('id');
 
@@ -33,21 +33,44 @@
             return;
         }
 
-        // Меняем статус на 'approved'
-        const { data, error } = await supabase
-            .from('reviews')
-            .update({ status: 'approved' })
-            .eq('id', reviewId);
+        try {
+            // Пытаемся обновить статус и запрашиваем обновленные данные
+            const { data, error } = await supabase
+                .from('reviews')
+                .update({ status: 'approved' })
+                .eq('id', reviewId)
+                .select();
 
-        if (error) {
-            document.getElementById('content').innerHTML = '<h1>Ошибка!</h1><p>Не удалось опубликовать отзыв.</p>';
-            console.error(error);
-        } else {
-            document.getElementById('content').innerHTML = `
-                <h1 style="color: #27ae60;">Отзыв опубликован!</h1>
-                <p>Теперь его видят все посетители сайта.</p>
-                <a href="reviews.html" class="btn">Перейти к отзывам</a>
-            `;
+            if (error) {
+                // Если база данных вернула ошибку (например, нет прав)
+                document.getElementById('content').innerHTML = `
+                    <h1>Ошибка базы данных!</h1>
+                    <div class="error-text">
+                        <b>Сообщение:</b> ${error.message}<br>
+                        <b>Детали:</b> ${error.details || 'нет'}
+                    </div>
+                    <p>Скорее всего, в Supabase не настроены политики доступа (RLS).</p>
+                `;
+                console.error(error);
+            } else if (!data || data.length === 0) {
+                // Если запрос прошел успешно, но запись с таким ID не найдена
+                document.getElementById('content').innerHTML = `
+                    <h1>Отзыв не найден</h1>
+                    <div class="error-text">
+                        В базе нет отзыва с ID: ${reviewId}.<br>
+                        Значит, при отправке на сайте произошла ошибка, и отзыв не сохранился в базу.
+                    </div>
+                `;
+            } else {
+                // Все отлично
+                document.getElementById('content').innerHTML = `
+                    <h1 style="color: #27ae60;">Отзыв опубликован!</h1>
+                    <p>Теперь его видят все посетители сайта.</p>
+                    <a href="reviews.html" class="btn">Перейти к отзывам</a>
+                `;
+            }
+        } catch (err) {
+            document.getElementById('content').innerHTML = `<h1>Критическая ошибка!</h1><div class="error-text">${err.message}</div>`;
         }
     }
 
