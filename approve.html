@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Публикация отзыва</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f7f9fc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; color: #1e2a38; text-align: center; }
+    .box { background: #fff; padding: 40px; border-radius: 14px; box-shadow: 0 8px 30px rgba(15,39,66,.1); max-width: 400px; }
+    h1 { color: #0f2742; font-size: 24px; margin-bottom: 15px; }
+    .btn { display: inline-block; background: #f39c12; color: #fff; padding: 12px 25px; border-radius: 50px; text-decoration: none; font-weight: bold; margin-top: 20px; }
+</style>
+</head>
+<body>
+    <div class="box" id="content">
+        <h1>Публикация отзыва...</h1>
+        <p>Пожалуйста, подождите.</p>
+    </div>
+
+<script>
+    const SUPABASE_URL = 'https://pqqyvuyywfocrigzusqz.supabase.co'; 
+    const SUPABASE_ANON_KEY = 'sb_publishable_UCGh0KFA_4COqEbCxHih2g_UBsfV-oT'; 
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Получаем ID отзыва из ссылки
+    const urlParams = new URLSearchParams(window.location.search);
+    const reviewId = urlParams.get('id');
+
+    async function approveReview() {
+        if (!reviewId) {
+            document.getElementById('content').innerHTML = '<h1>Ошибка</h1><p>ID отзыва не найден в ссылке.</p>';
+            return;
+        }
+
+        // Меняем статус на 'approved'
+        const { data, error } = await supabase
+            .from('reviews')
+            .update({ status: 'approved' })
+            .eq('id', reviewId);
+
+        if (error) {
+            document.getElementById('content').innerHTML = '<h1>Ошибка!</h1><p>Не удалось опубликовать отзыв.</p>';
+            console.error(error);
+        } else {
+            document.getElementById('content').innerHTML = `
+                <h1 style="color: #27ae60;">Отзыв опубликован!</h1>
+                <p>Теперь его видят все посетители сайта.</p>
+                <a href="reviews.html" class="btn">Перейти к отзывам</a>
+            `;
+        }
+    }
+
+    approveReview();
+</script>
+</body>
+</html>
